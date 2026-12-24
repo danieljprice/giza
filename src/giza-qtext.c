@@ -162,13 +162,15 @@ giza_qtext_float (float x, float y, float angle, float just, const char *text, f
  * Text: giza_qtextlen
  *
  * Synopsis: Returns the length of a string as would be printed by giza_ptext in a variety of units
- * (added by DJP)
+ * (added by DJP). The length is given in the units of both axes: xlen is the length of the string
+ * if drawn horizontally, and ylen its length if drawn vertically. Neither is the height of the
+ * text, which can be found with giza_qtext.
  *
  * Input:
  *   -units  :- The units in which to return the values
  *   -text   :- The text to be drawn
- *   -xlen   :- The length of the text in the x-direction
- *   -ylen   :- The length of the text in the y-direction
+ *   -xlen   :- The length of the text if drawn in the x-direction
+ *   -ylen   :- The length of the text if drawn in the y-direction
  */
 void
 giza_qtextlen (int units, const char *text, double *xlen, double *ylen)
@@ -179,11 +181,6 @@ giza_qtextlen (int units, const char *text, double *xlen, double *ylen)
       *ylen = 0.;
       return;
     }
-
-  /* The size is accumulated by the text scanner, so start from zero.
-     Callers are not required to initialise xlen and ylen. */
-  *xlen = 0.;
-  *ylen = 0.;
 
   /* save the character height (can be changed during superscript/subscripting) */
   double ch;
@@ -198,17 +195,20 @@ giza_qtextlen (int units, const char *text, double *xlen, double *ylen)
 
   _giza_set_trans (GIZA_TRANS_IDEN);
   cairo_move_to (Dev[id].context, 0., 0.);
-  double depth;
-  _giza_measure_text (text, xlen, ylen, &depth);
+  double length, height, depth;
+  _giza_measure_text (text, &length, &height, &depth);
+  *xlen = length;
+  *ylen = length;
 
   /* got text length in device units: convert as necessary
-     to desired units */
+     to desired units. Normalized units are relative to the
+     current panel, as they are for the viewport. */
 
   switch (units)
     {
     case GIZA_UNITS_NORMALIZED:
-      *xlen = *xlen / Dev[id].width;
-      *ylen = *ylen / Dev[id].height;
+      *xlen = *xlen / Dev[id].panelwidth;
+      *ylen = *ylen / Dev[id].panelheight;
       break;
     case GIZA_UNITS_PIXELS:
       *xlen = *xlen / Dev[id].deviceUnitsPerPixel;
@@ -225,13 +225,16 @@ giza_qtextlen (int units, const char *text, double *xlen, double *ylen)
       *ylen = *ylen / Dev[id].deviceUnitsPermm / 25.4;
       break;
     case GIZA_UNITS_WORLD:
-      _giza_set_trans (GIZA_TRANS_NORM);
-      cairo_user_to_device_distance (Dev[id].context, xlen, ylen);
+      _giza_set_trans (GIZA_TRANS_WORLD);
+      cairo_device_to_user_distance (Dev[id].context, xlen, ylen);
+      /* lengths are positive even if an axis is reversed */
+      *xlen = fabs (*xlen);
+      *ylen = fabs (*ylen);
       break;
     default:
       _giza_warning ("giza_get_viewport", "Invalid units, using normalised device units.");
-      *xlen = *xlen / Dev[id].width;
-      *ylen = *ylen / Dev[id].height;
+      *xlen = *xlen / Dev[id].panelwidth;
+      *ylen = *ylen / Dev[id].panelheight;
       break;
     }
 

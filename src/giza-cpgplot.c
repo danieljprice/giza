@@ -660,7 +660,17 @@ void cpgldev(void)
  ***************************************************************/
 void cpglen(int units, const char *string, float *xl, float *yl)
 {
-  giza_qtextlen_float(units_giza(units),string,xl,yl);
+  if (units == 5)
+  {
+    /* fraction of the viewport size, which has no equivalent in giza */
+    float x1, x2, y1, y2;
+    giza_get_viewport_float(GIZA_UNITS_NORMALIZED, &x1, &x2, &y1, &y2);
+    giza_qtextlen_float(GIZA_UNITS_NORMALIZED, string, xl, yl);
+    *xl /= x2 - x1;
+    *yl /= y2 - y1;
+  }
+  else
+    giza_qtextlen_float(units_giza(units),string,xl,yl);
 }
 
 /***************************************************************

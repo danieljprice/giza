@@ -107,7 +107,8 @@ CONFIG_CLEAN_VPATH_FILES =
 am__EXEEXT_1 = test-2D$(EXEEXT) test-fortran$(EXEEXT) \
 	test-unicode$(EXEEXT) test-pgpnts$(EXEEXT) \
 	test-pgconb$(EXEEXT) test-pgconf$(EXEEXT) test-pgconl$(EXEEXT) \
-	test-pgconx$(EXEEXT) test-pghi2d$(EXEEXT) test-pgscrl$(EXEEXT)
+	test-pgconx$(EXEEXT) test-pghi2d$(EXEEXT) test-pgscrl$(EXEEXT) \
+	test-pglen$(EXEEXT)
 am__EXEEXT_2 = test-pgaxis$(EXEEXT)
 test_2D_SOURCES = test-2D.f90
 test_2D_OBJECTS = test-2D.$(OBJEXT)
@@ -146,6 +147,10 @@ test_pghi2d_SOURCES = test-pghi2d.f90
 test_pghi2d_OBJECTS = test-pghi2d.$(OBJEXT)
 test_pghi2d_LDADD = $(LDADD)
 test_pghi2d_DEPENDENCIES = ../../src/libpgplot.la ../../src/libgiza.la
+test_pglen_SOURCES = test-pglen.f90
+test_pglen_OBJECTS = test-pglen.$(OBJEXT)
+test_pglen_LDADD = $(LDADD)
+test_pglen_DEPENDENCIES = ../../src/libpgplot.la ../../src/libgiza.la
 test_pgpnts_SOURCES = test-pgpnts.f90
 test_pgpnts_OBJECTS = test-pgpnts.$(OBJEXT)
 test_pgpnts_LDADD = $(LDADD)
@@ -189,11 +194,11 @@ am__v_FCLD_0 = @echo "  FCLD    " $@;
 am__v_FCLD_1 = 
 SOURCES = test-2D.f90 test-fortran.f90 test-pgaxis.f90 test-pgconb.f90 \
 	test-pgconf.f90 test-pgconl.f90 test-pgconx.f90 \
-	test-pghi2d.f90 test-pgpnts.f90 test-pgscrl.f90 \
+	test-pghi2d.f90 test-pglen.f90 test-pgpnts.f90 test-pgscrl.f90 \
 	test-unicode.f90
 DIST_SOURCES = test-2D.f90 test-fortran.f90 test-pgaxis.f90 \
 	test-pgconb.f90 test-pgconf.f90 test-pgconl.f90 \
-	test-pgconx.f90 test-pghi2d.f90 test-pgpnts.f90 \
+	test-pgconx.f90 test-pghi2d.f90 test-pglen.f90 test-pgpnts.f90 \
 	test-pgscrl.f90 test-unicode.f90
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
@@ -585,7 +590,8 @@ CLEANFILES = *.png
 
 # Tests that run non-interactively (file-based devices only)
 auto_ftests = test-2D test-fortran test-unicode \
-	test-pgpnts test-pgconb test-pgconf test-pgconl test-pgconx test-pghi2d test-pgscrl
+	test-pgpnts test-pgconb test-pgconf test-pgconl test-pgconx test-pghi2d test-pgscrl \
+	test-pglen
 
 
 # Tests that need an X display
@@ -661,6 +667,10 @@ test-pgconx$(EXEEXT): $(test_pgconx_OBJECTS) $(test_pgconx_DEPENDENCIES) $(EXTRA
 test-pghi2d$(EXEEXT): $(test_pghi2d_OBJECTS) $(test_pghi2d_DEPENDENCIES) $(EXTRA_test_pghi2d_DEPENDENCIES) 
 	@rm -f test-pghi2d$(EXEEXT)
 	$(AM_V_FCLD)$(FCLINK) $(test_pghi2d_OBJECTS) $(test_pghi2d_LDADD) $(LIBS)
+
+test-pglen$(EXEEXT): $(test_pglen_OBJECTS) $(test_pglen_DEPENDENCIES) $(EXTRA_test_pglen_DEPENDENCIES) 
+	@rm -f test-pglen$(EXEEXT)
+	$(AM_V_FCLD)$(FCLINK) $(test_pglen_OBJECTS) $(test_pglen_LDADD) $(LIBS)
 
 test-pgpnts$(EXEEXT): $(test_pgpnts_OBJECTS) $(test_pgpnts_DEPENDENCIES) $(EXTRA_test_pgpnts_DEPENDENCIES) 
 	@rm -f test-pgpnts$(EXEEXT)
@@ -979,6 +989,13 @@ test-pghi2d.log: test-pghi2d$(EXEEXT)
 test-pgscrl.log: test-pgscrl$(EXEEXT)
 	@p='test-pgscrl$(EXEEXT)'; \
 	b='test-pgscrl'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
+test-pglen.log: test-pglen$(EXEEXT)
+	@p='test-pglen$(EXEEXT)'; \
+	b='test-pglen'; \
 	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \

@@ -120,7 +120,8 @@ am__EXEEXT_2 = test-format-number$(EXEEXT) test-giza-round$(EXEEXT) \
 	test-cpghi2d$(EXEEXT) test-cpgscrl$(EXEEXT) \
 	test-pggray$(EXEEXT) test-page-semantics$(EXEEXT) \
 	test-streamplot$(EXEEXT) test-mirrored-window$(EXEEXT) \
-	test-qtext-extent$(EXEEXT) $(am__EXEEXT_1)
+	test-qtext-extent$(EXEEXT) test-cpglen$(EXEEXT) \
+	$(am__EXEEXT_1)
 @HAVE_CAIRO_XLIB_TRUE@am__EXEEXT_3 = test-cairo-xw$(EXEEXT)
 @HAVE_X11_TRUE@am__EXEEXT_4 = test-XOpenDisplay$(EXEEXT)
 am__EXEEXT_5 = test-arrow$(EXEEXT) test-box$(EXEEXT) \
@@ -192,6 +193,9 @@ test_cpgconx_DEPENDENCIES = $(CPGPLOT_LDADD)
 test_cpghi2d_SOURCES = test-cpghi2d.c
 test_cpghi2d_OBJECTS = test-cpghi2d.$(OBJEXT)
 test_cpghi2d_DEPENDENCIES = $(CPGPLOT_LDADD)
+test_cpglen_SOURCES = test-cpglen.c
+test_cpglen_OBJECTS = test-cpglen.$(OBJEXT)
+test_cpglen_DEPENDENCIES = $(CPGPLOT_LDADD)
 test_cpgpnts_SOURCES = test-cpgpnts.c
 test_cpgpnts_OBJECTS = test-cpgpnts.$(OBJEXT)
 test_cpgpnts_DEPENDENCIES = $(CPGPLOT_LDADD)
@@ -324,8 +328,9 @@ am__depfiles_remade = ./$(DEPDIR)/test-XOpenDisplay.Po \
 	./$(DEPDIR)/test-contour.Po ./$(DEPDIR)/test-cpgconb.Po \
 	./$(DEPDIR)/test-cpgconf.Po ./$(DEPDIR)/test-cpgconl.Po \
 	./$(DEPDIR)/test-cpgconx.Po ./$(DEPDIR)/test-cpghi2d.Po \
-	./$(DEPDIR)/test-cpgpnts.Po ./$(DEPDIR)/test-cpgscrl.Po \
-	./$(DEPDIR)/test-environment.Po ./$(DEPDIR)/test-error-bars.Po \
+	./$(DEPDIR)/test-cpglen.Po ./$(DEPDIR)/test-cpgpnts.Po \
+	./$(DEPDIR)/test-cpgscrl.Po ./$(DEPDIR)/test-environment.Po \
+	./$(DEPDIR)/test-error-bars.Po \
 	./$(DEPDIR)/test-format-number.Po \
 	./$(DEPDIR)/test-giza-round.Po ./$(DEPDIR)/test-giza-xw.Po \
 	./$(DEPDIR)/test-glyph-fallback.Po \
@@ -363,7 +368,7 @@ SOURCES = test-XOpenDisplay.c test-arrow.c test-band.c test-box.c \
 	test-cairo-device.c test-cairo-xw.c test-change-page.c \
 	test-circle.c test-colour-index.c test-contour.c \
 	test-cpgconb.c test-cpgconf.c test-cpgconl.c test-cpgconx.c \
-	test-cpghi2d.c test-cpgpnts.c test-cpgscrl.c \
+	test-cpghi2d.c test-cpglen.c test-cpgpnts.c test-cpgscrl.c \
 	test-environment.c test-error-bars.c test-format-number.c \
 	test-giza-round.c test-giza-xw.c test-glyph-fallback.c \
 	test-line-cap.c test-line-style.c test-mirrored-window.c \
@@ -377,7 +382,7 @@ DIST_SOURCES = test-XOpenDisplay.c test-arrow.c test-band.c test-box.c \
 	test-cairo-device.c test-cairo-xw.c test-change-page.c \
 	test-circle.c test-colour-index.c test-contour.c \
 	test-cpgconb.c test-cpgconf.c test-cpgconl.c test-cpgconx.c \
-	test-cpghi2d.c test-cpgpnts.c test-cpgscrl.c \
+	test-cpghi2d.c test-cpglen.c test-cpgpnts.c test-cpgscrl.c \
 	test-environment.c test-error-bars.c test-format-number.c \
 	test-giza-round.c test-giza-xw.c test-glyph-fallback.c \
 	test-line-cap.c test-line-style.c test-mirrored-window.c \
@@ -783,7 +788,7 @@ auto_ctests = test-format-number test-giza-round test-glyph-fallback \
 	test-cpgpnts test-cpgconb test-cpgconf test-cpgconl \
 	test-cpgconx test-cpghi2d test-cpgscrl test-pggray \
 	test-page-semantics test-streamplot test-mirrored-window \
-	test-qtext-extent $(am__append_4)
+	test-qtext-extent test-cpglen $(am__append_4)
 
 # Tests that need an X display (use /xw or "?" which defaults to /xw)
 interactive_ctests = test-arrow test-box test-change-page test-circle \
@@ -792,6 +797,7 @@ interactive_ctests = test-arrow test-box test-change-page test-circle \
 	test-points test-qtext test-rectangle test-set-line-width \
 	test-vector test-window test-contour test-render test-band \
 	$(am__append_2) $(am__append_3)
+test_cpglen_LDADD = $(CPGPLOT_LDADD)
 test_cpgpnts_LDADD = $(CPGPLOT_LDADD)
 test_cpgconb_LDADD = $(CPGPLOT_LDADD)
 test_cpgconf_LDADD = $(CPGPLOT_LDADD)
@@ -903,6 +909,10 @@ test-cpgconx$(EXEEXT): $(test_cpgconx_OBJECTS) $(test_cpgconx_DEPENDENCIES) $(EX
 test-cpghi2d$(EXEEXT): $(test_cpghi2d_OBJECTS) $(test_cpghi2d_DEPENDENCIES) $(EXTRA_test_cpghi2d_DEPENDENCIES) 
 	@rm -f test-cpghi2d$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(test_cpghi2d_OBJECTS) $(test_cpghi2d_LDADD) $(LIBS)
+
+test-cpglen$(EXEEXT): $(test_cpglen_OBJECTS) $(test_cpglen_DEPENDENCIES) $(EXTRA_test_cpglen_DEPENDENCIES) 
+	@rm -f test-cpglen$(EXEEXT)
+	$(AM_V_CCLD)$(LINK) $(test_cpglen_OBJECTS) $(test_cpglen_LDADD) $(LIBS)
 
 test-cpgpnts$(EXEEXT): $(test_cpgpnts_OBJECTS) $(test_cpgpnts_DEPENDENCIES) $(EXTRA_test_cpgpnts_DEPENDENCIES) 
 	@rm -f test-cpgpnts$(EXEEXT)
@@ -1037,6 +1047,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test-cpgconl.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test-cpgconx.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test-cpghi2d.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test-cpglen.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test-cpgpnts.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test-cpgscrl.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test-environment.Po@am__quote@ # am--include-marker
@@ -1457,6 +1468,13 @@ test-qtext-extent.log: test-qtext-extent$(EXEEXT)
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
 	"$$tst" $(AM_TESTS_FD_REDIRECT)
+test-cpglen.log: test-cpglen$(EXEEXT)
+	@p='test-cpglen$(EXEEXT)'; \
+	b='test-cpglen'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
 test-xw-render-shm.log: test-xw-render-shm$(EXEEXT)
 	@p='test-xw-render-shm$(EXEEXT)'; \
 	b='test-xw-render-shm'; \
@@ -1573,6 +1591,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/test-cpgconl.Po
 	-rm -f ./$(DEPDIR)/test-cpgconx.Po
 	-rm -f ./$(DEPDIR)/test-cpghi2d.Po
+	-rm -f ./$(DEPDIR)/test-cpglen.Po
 	-rm -f ./$(DEPDIR)/test-cpgpnts.Po
 	-rm -f ./$(DEPDIR)/test-cpgscrl.Po
 	-rm -f ./$(DEPDIR)/test-environment.Po
@@ -1661,6 +1680,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/test-cpgconl.Po
 	-rm -f ./$(DEPDIR)/test-cpgconx.Po
 	-rm -f ./$(DEPDIR)/test-cpghi2d.Po
+	-rm -f ./$(DEPDIR)/test-cpglen.Po
 	-rm -f ./$(DEPDIR)/test-cpgpnts.Po
 	-rm -f ./$(DEPDIR)/test-cpgscrl.Po
 	-rm -f ./$(DEPDIR)/test-environment.Po
