@@ -24,7 +24,8 @@
 
 /* Check that the box returned by giza_qtext encloses the text drawn by
    giza_ptext, including descenders and subscripts, at several angles and
-   regardless of the angle of the previous string. */
+   regardless of the angle of the previous string. The box follows the text,
+   so it does not reach the baseline if all of the text is above or below it. */
 
 #include <giza.h>
 #include <cairo/cairo.h>
@@ -36,6 +37,7 @@
 
 static int check_string (const char *text, double angle, double just,
                          double previous_angle, int has_depth);
+static int check_reaches_baseline (const char *text, int is_blank);
 
 int
 main (void)
@@ -46,6 +48,10 @@ main (void)
     {"gypq", 1},
     {"A\\dgy\\u", 1},
     {"10\\u5\\d", 0},
+    {"\\u5\\d", 0},
+    {"\"", 0},
+    {"-", 0},
+    {"\\d.\\u", 1},
   };
   static const double angles[] = {0., 35., 90., 180.};
   static const double justs[] = {0., 0.5, 1.};
@@ -64,6 +70,9 @@ main (void)
         for (m = 0; m < 4; m++)
           nfail += !check_string (strings[i].text, angles[j], justs[k],
                                   angles[m], strings[i].has_depth);
+  /* nothing drawn, and a marker following text that is above the baseline */
+  nfail += !check_reaches_baseline ("  ", 1);
+  nfail += !check_reaches_baseline ("\"\\m17", 0);
 
   giza_close_device ();
 
@@ -151,5 +160,31 @@ check_string (const char *text, double angle, double just,
              text, angle, just, previous_angle,
              box_left, box_right, box_bottom, box_top,
              ink_left, ink_right, ink_bottom, ink_top);
+  return ok;
+}
+
+/* The lower edge of the box is on the baseline if the string is blank, in which
+   case the box has no height, or if it has a marker standing on the baseline. */
+static int
+check_reaches_baseline (const char *text, int is_blank)
+{
+  double xbox[4], ybox[4];
+  int ok;
+  cairo_surface_t *surface = cairo_image_surface_create (CAIRO_FORMAT_A8, SIZE, SIZE);
+  cairo_t *cr = cairo_create (surface);
+
+  giza_set_cairo_context (cr);
+  giza_set_viewport (0., 1., 0., 1.);
+  giza_set_window (0., SIZE, 0., SIZE);
+  giza_qtext (SIZE / 2., SIZE / 2., 0., 0., text, xbox, ybox);
+  giza_release_cairo_context ();
+  cairo_destroy (cr);
+  cairo_surface_destroy (surface);
+
+  ok = fabs (ybox[0] - SIZE / 2.) < 1e-6
+    && (is_blank ? fabs (ybox[1] - ybox[0]) < 1e-6 : ybox[1] > ybox[0] + TOL);
+  if (!ok)
+    fprintf (stderr, "FAIL '%s': box bottom %g top %g, baseline %g\n",
+             text, ybox[0], ybox[1], SIZE / 2.);
   return ok;
 }

@@ -27,6 +27,7 @@
 #include "giza-text-private.h"
 #include "giza-transforms-private.h"
 #include <giza.h>
+#include <float.h>
 #include <math.h>
 #include <stdint.h>
 #include <string.h>
@@ -419,6 +420,22 @@ _giza_apply_glyph_fallback (const char *input_text, char *output_text, size_t ou
   return output_text;
 }
 
+/* Furthest extents of the text above and below the baseline (device units),
+   accumulated while measuring and returned by _giza_measure_text. The depth
+   is negative if the lowest part of the text is above the baseline, and the
+   height is negative if the highest part is below it. */
+static double _giza_text_height = 0.;
+static double _giza_text_depth = 0.;
+
+static void
+_giza_add_text_extent (double height, double depth)
+{
+  if (height > _giza_text_height)
+    _giza_text_height = height;
+  if (depth > _giza_text_depth)
+    _giza_text_depth = depth;
+}
+
 void
 _giza_draw_marker_at_pen (double pen_x, double pen_y,
                           double cos_angle, double sin_angle,
@@ -442,34 +459,28 @@ _giza_draw_marker_at_pen (double pen_x, double pen_y,
                      pen_y + 2. * dx * sin_angle);
     }
   else
-    *width = *width + 2. * marker_height;
+    {
+      *width = *width + 2. * marker_height;
+      /* markers are taken to stand on the baseline (y increases downwards) */
+      _giza_add_text_extent (marker_height - pen_y, pen_y);
+    }
 }
 
 static int
-_giza_action_marker_fallback (const char *text, double *width, double *height)
+_giza_action_marker_fallback (const char *text, double *width)
 {
   int marker_number;
   double pen_x, pen_y;
   double cos_angle, sin_angle;
-  int measuring;
 
   if (!_giza_try_marker_fallback (text, &marker_number))
     return 0;
 
-  measuring = (*width >= 0.);
   cairo_get_current_point (Dev[id].context, &pen_x, &pen_y);
   cos_angle = cos (Dev[id].fontAngle);
   sin_angle = sin (Dev[id].fontAngle);
   _giza_draw_marker_at_pen (pen_x, pen_y, cos_angle, sin_angle,
                             marker_number, width);
-  if (measuring)
-    {
-      double marker_height;
-
-      _giza_get_markerheight (&marker_height);
-      if (marker_height > *height)
-        *height = marker_height;
-    }
   return 1;
 }
 
@@ -485,48 +496,48 @@ _giza_check_cairo_text_status (const char *routine, const char *text)
                  text, cairo_status_to_string (status));
 }
 
-/* Furthest extent of the text below the baseline (device units, >= 0),
-   accumulated by _giza_action_get_size and returned by _giza_measure_text */
-static double _giza_text_depth = 0.;
-
+/**
+ * Adds a chunk of text to the size being accumulated by _giza_measure_text.
+ * Only the width is returned through the arguments.
+ */
 void _giza_action_get_size (const char *text, double *width, double *height)
 {
   char fallback_buffer[256];
   const char *text_to_measure;
+  (void) height;
 
   if (strlen (text) <= 0)
     return;
 
-  if (_giza_action_marker_fallback (text, width, height))
+  if (_giza_action_marker_fallback (text, width))
     return;
 
   text_to_measure = _giza_apply_glyph_fallback (text, fallback_buffer,
                                                 sizeof fallback_buffer);
 
   {
-    double newHeight, newDepth, dummy;
-    cairo_get_current_point (Dev[id].context, &dummy, &newHeight);
+    double pen_x, pen_y;
+    cairo_get_current_point (Dev[id].context, &pen_x, &pen_y);
     cairo_text_extents_t extents;
     cairo_text_extents (Dev[id].context, text_to_measure, &extents);
     _giza_check_cairo_text_status ("giza_text_extents", text_to_measure);
 
-    /* y increases downwards, so this is the distance below the baseline */
-    newDepth = newHeight + extents.y_bearing + extents.height;
-    if (newDepth > _giza_text_depth)
-      _giza_text_depth = newDepth;
-
     *width += extents.x_advance;
-    newHeight = -newHeight - extents.y_bearing;
-    if (newHeight > *height)
-      *height = newHeight;
+
+    /* y increases downwards. Blanks have a width but nothing is drawn. */
+    if (extents.height > 0.)
+      _giza_add_text_extent (-(pen_y + extents.y_bearing),
+                             pen_y + extents.y_bearing + extents.height);
   }
 }
 
 /**
  * Measures a string as if drawn horizontally, in device units.
  *
- * Returns the advance width, and the largest extents above (height) and
- * below (depth) the baseline. Both are zero or positive.
+ * Returns the advance width, and the furthest extents of what is drawn above
+ * (height) and below (depth) the baseline. The depth is negative if all of it
+ * is above the baseline, as for a superscript on its own, and the height is
+ * negative if all of it is below. Both are zero if nothing is drawn.
  *
  * Must be in GIZA_TRANS_IDEN with the current point at the origin.
  */
@@ -540,9 +551,15 @@ _giza_measure_text (const char *text, double *width, double *height, double *dep
 
   *width  = 0.;
   *height = 0.;
-  _giza_text_depth = 0.;
+  *depth  = 0.;
+  _giza_text_height = -DBL_MAX;
+  _giza_text_depth  = -DBL_MAX;
   _giza_parse_string (text, width, height, _giza_action_get_size);
-  *depth = _giza_text_depth;
+  if (_giza_text_height > -DBL_MAX)
+    {
+      *height = _giza_text_height;
+      *depth  = _giza_text_depth;
+    }
 
   Dev[id].fontAngle = oldAngle;
 }
@@ -552,7 +569,7 @@ void _giza_action_print (const char *text, double *width, double *height)
   char fallback_buffer[256];
   const char *text_to_draw;
 
-  if (_giza_action_marker_fallback (text, width, height))
+  if (_giza_action_marker_fallback (text, width))
     {
       *width  = -1.;
       *height = -1.;

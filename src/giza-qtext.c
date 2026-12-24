@@ -34,7 +34,8 @@
  * Text: giza_qtext
  *
  * Synopsis: Returns the co-ordinates of a box bounding the given string if printed by giza_ptext.
- * The box includes any part of the text that extends below the baseline.
+ * The box follows the vertical extent of what is drawn: it includes descenders and subscripts,
+ * and does not reach the baseline if all of the text is above it (e.g. a superscript on its own).
  *
  * Input:
  *  -x     :- The x-coord of the text in world-coords
@@ -60,8 +61,8 @@ giza_qtext (double x, double y, double angle, double just, const char *text, dou
 
 /**
  * Computes the bounding box of a string, and the world coords of the point
- * on the baseline at which drawing should start. The start point is not a
- * corner of the box if any of the text extends below the baseline.
+ * on the baseline at which drawing should start. The start point is not in
+ * general a corner of the box, as the lower edge of the box follows the text.
  */
 void
 _giza_text_box (double x, double y, double angle, double just, const char *text,
@@ -104,7 +105,8 @@ _giza_text_box (double x, double y, double angle, double just, const char *text,
   xend = x + width * (1 - just) * cosangle;
   yend = y - width * (1 - just) * sinangle;
 
-  /* lower corners are below the baseline by depth, upper ones above by height */
+  /* lower corners are below the baseline by depth, upper ones above by height
+     (either can be negative) */
   xbox[0] = *xstart + depth * sinangle;
   xbox[1] = *xstart - height * sinangle;
   xbox[2] = xend - height * sinangle;
