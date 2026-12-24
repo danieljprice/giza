@@ -38,6 +38,7 @@
 static int check_string (const char *text, double angle, double just,
                          double previous_angle, int has_depth);
 static int check_reaches_baseline (const char *text, int is_blank);
+static int check_marker_drawn (double x, double angle);
 
 int
 main (void)
@@ -73,6 +74,14 @@ main (void)
   /* nothing drawn, and a marker following text that is above the baseline */
   nfail += !check_reaches_baseline ("  ", 1);
   nfail += !check_reaches_baseline ("\"\\m17", 0);
+
+  /* a marker at the start of the text, on both sides of x = 0 */
+  for (j = 0; j < 4; j++)
+    {
+      nfail += !check_marker_drawn (-SIZE / 4., angles[j]);
+      nfail += !check_marker_drawn (-3., angles[j]);
+      nfail += !check_marker_drawn (SIZE / 4., angles[j]);
+    }
 
   giza_close_device ();
 
@@ -187,4 +196,43 @@ check_reaches_baseline (const char *text, int is_blank)
     fprintf (stderr, "FAIL '%s': box bottom %g top %g, baseline %g\n",
              text, ybox[0], ybox[1], SIZE / 2.);
   return ok;
+}
+
+/* A marker must be drawn, and move the text after it, wherever the string is
+   placed: the whole of the string covers more pixels than its text alone. */
+static int
+check_marker_drawn (double x, double angle)
+{
+  static const char *text[] = {"g", "\\m17g"};
+  int count[2] = {0, 0};
+  int i, row, col, stride;
+  const unsigned char *data;
+
+  for (i = 0; i < 2; i++)
+    {
+      cairo_surface_t *surface = cairo_image_surface_create (CAIRO_FORMAT_A8, SIZE, SIZE);
+      cairo_t *cr = cairo_create (surface);
+
+      giza_set_cairo_context (cr);
+      giza_set_viewport (0., 1., 0., 1.);
+      giza_set_window (-SIZE / 2., SIZE / 2., -SIZE / 2., SIZE / 2.);
+      giza_set_character_height (2.);
+      giza_ptext (x, 0., angle, 0., text[i]);
+
+      cairo_surface_flush (surface);
+      data = cairo_image_surface_get_data (surface);
+      stride = cairo_image_surface_get_stride (surface);
+      for (row = 0; row < SIZE; row++)
+        for (col = 0; col < SIZE; col++)
+          count[i] += data[row * stride + col] > 127;
+
+      giza_release_cairo_context ();
+      cairo_destroy (cr);
+      cairo_surface_destroy (surface);
+    }
+
+  if (count[1] > count[0])
+    return 1;
+  fprintf (stderr, "FAIL marker at x = %g angle %g is not drawn\n", x, angle);
+  return 0;
 }

@@ -95,7 +95,9 @@ giza_ptext (double x, double y, double angle, double just, const char *text)
   cairo_matrix_rotate (&mat, theta);
   cairo_set_font_matrix (Dev[id].context, &mat);
 
-  _giza_parse_string (text, xbox, ybox, _giza_action_print);
+  /* negative sizes mean that the text is to be drawn, not measured */
+  double draw_width = -1., draw_height = -1.;
+  _giza_parse_string (text, &draw_width, &draw_height, _giza_action_print);
 
   cairo_restore (Dev[id].context);
 
