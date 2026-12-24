@@ -120,7 +120,7 @@ am__EXEEXT_2 = test-format-number$(EXEEXT) test-giza-round$(EXEEXT) \
 	test-cpghi2d$(EXEEXT) test-cpgscrl$(EXEEXT) \
 	test-pggray$(EXEEXT) test-page-semantics$(EXEEXT) \
 	test-streamplot$(EXEEXT) test-mirrored-window$(EXEEXT) \
-	$(am__EXEEXT_1)
+	test-qtext-extent$(EXEEXT) $(am__EXEEXT_1)
 @HAVE_CAIRO_XLIB_TRUE@am__EXEEXT_3 = test-cairo-xw$(EXEEXT)
 @HAVE_X11_TRUE@am__EXEEXT_4 = test-XOpenDisplay$(EXEEXT)
 am__EXEEXT_5 = test-arrow$(EXEEXT) test-box$(EXEEXT) \
@@ -262,6 +262,9 @@ test_qtext_SOURCES = test-qtext.c
 test_qtext_OBJECTS = test-qtext.$(OBJEXT)
 test_qtext_LDADD = $(LDADD)
 test_qtext_DEPENDENCIES = ../../src/libgiza.la $(am__append_1)
+test_qtext_extent_SOURCES = test-qtext-extent.c
+test_qtext_extent_OBJECTS = test-qtext-extent.$(OBJEXT)
+test_qtext_extent_DEPENDENCIES = $(LDADD) $(am__DEPENDENCIES_1)
 test_rectangle_SOURCES = test-rectangle.c
 test_rectangle_OBJECTS = test-rectangle.$(OBJEXT)
 test_rectangle_LDADD = $(LDADD)
@@ -331,9 +334,9 @@ am__depfiles_remade = ./$(DEPDIR)/test-XOpenDisplay.Po \
 	./$(DEPDIR)/test-openclose.Po \
 	./$(DEPDIR)/test-page-semantics.Po ./$(DEPDIR)/test-pdf.Po \
 	./$(DEPDIR)/test-pggray.Po ./$(DEPDIR)/test-png.Po \
-	./$(DEPDIR)/test-points.Po ./$(DEPDIR)/test-qtext.Po \
-	./$(DEPDIR)/test-rectangle.Po ./$(DEPDIR)/test-render.Po \
-	./$(DEPDIR)/test-set-line-width.Po \
+	./$(DEPDIR)/test-points.Po ./$(DEPDIR)/test-qtext-extent.Po \
+	./$(DEPDIR)/test-qtext.Po ./$(DEPDIR)/test-rectangle.Po \
+	./$(DEPDIR)/test-render.Po ./$(DEPDIR)/test-set-line-width.Po \
 	./$(DEPDIR)/test-streamplot.Po ./$(DEPDIR)/test-svg.Po \
 	./$(DEPDIR)/test-unicode.Po ./$(DEPDIR)/test-vector.Po \
 	./$(DEPDIR)/test-window.Po ./$(DEPDIR)/test-xw-render-shm.Po
@@ -366,9 +369,10 @@ SOURCES = test-XOpenDisplay.c test-arrow.c test-band.c test-box.c \
 	test-line-cap.c test-line-style.c test-mirrored-window.c \
 	test-openclose.c test-page-semantics.c test-pdf.c \
 	test-pggray.c test-png.c test-points.c test-qtext.c \
-	test-rectangle.c test-render.c test-set-line-width.c \
-	test-streamplot.c test-svg.c test-unicode.c test-vector.c \
-	test-window.c test-xw-render-shm.c
+	test-qtext-extent.c test-rectangle.c test-render.c \
+	test-set-line-width.c test-streamplot.c test-svg.c \
+	test-unicode.c test-vector.c test-window.c \
+	test-xw-render-shm.c
 DIST_SOURCES = test-XOpenDisplay.c test-arrow.c test-band.c test-box.c \
 	test-cairo-device.c test-cairo-xw.c test-change-page.c \
 	test-circle.c test-colour-index.c test-contour.c \
@@ -379,9 +383,10 @@ DIST_SOURCES = test-XOpenDisplay.c test-arrow.c test-band.c test-box.c \
 	test-line-cap.c test-line-style.c test-mirrored-window.c \
 	test-openclose.c test-page-semantics.c test-pdf.c \
 	test-pggray.c test-png.c test-points.c test-qtext.c \
-	test-rectangle.c test-render.c test-set-line-width.c \
-	test-streamplot.c test-svg.c test-unicode.c test-vector.c \
-	test-window.c test-xw-render-shm.c
+	test-qtext-extent.c test-rectangle.c test-render.c \
+	test-set-line-width.c test-streamplot.c test-svg.c \
+	test-unicode.c test-vector.c test-window.c \
+	test-xw-render-shm.c
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
     n|no|NO) false;; \
@@ -778,7 +783,7 @@ auto_ctests = test-format-number test-giza-round test-glyph-fallback \
 	test-cpgpnts test-cpgconb test-cpgconf test-cpgconl \
 	test-cpgconx test-cpghi2d test-cpgscrl test-pggray \
 	test-page-semantics test-streamplot test-mirrored-window \
-	$(am__append_4)
+	test-qtext-extent $(am__append_4)
 
 # Tests that need an X display (use /xw or "?" which defaults to /xw)
 interactive_ctests = test-arrow test-box test-change-page test-circle \
@@ -798,6 +803,7 @@ test_pggray_LDADD = $(CPGPLOT_LDADD)
 test_cairo_xw_LDADD = $(LDADD) $(CAIRO_LIBS) $(X11_LIBS)
 test_cairo_device_LDADD = $(LDADD) $(CAIRO_LIBS)
 test_mirrored_window_LDADD = $(LDADD) $(CAIRO_LIBS)
+test_qtext_extent_LDADD = $(LDADD) $(CAIRO_LIBS)
 test_XOpenDisplay_LDADD = $(LDADD) $(X11_LIBS)
 test_xw_render_shm_LDADD = $(LDADD) $(X11_LIBS)
 all: all-am
@@ -970,6 +976,10 @@ test-qtext$(EXEEXT): $(test_qtext_OBJECTS) $(test_qtext_DEPENDENCIES) $(EXTRA_te
 	@rm -f test-qtext$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(test_qtext_OBJECTS) $(test_qtext_LDADD) $(LIBS)
 
+test-qtext-extent$(EXEEXT): $(test_qtext_extent_OBJECTS) $(test_qtext_extent_DEPENDENCIES) $(EXTRA_test_qtext_extent_DEPENDENCIES) 
+	@rm -f test-qtext-extent$(EXEEXT)
+	$(AM_V_CCLD)$(LINK) $(test_qtext_extent_OBJECTS) $(test_qtext_extent_LDADD) $(LIBS)
+
 test-rectangle$(EXEEXT): $(test_rectangle_OBJECTS) $(test_rectangle_DEPENDENCIES) $(EXTRA_test_rectangle_DEPENDENCIES) 
 	@rm -f test-rectangle$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(test_rectangle_OBJECTS) $(test_rectangle_LDADD) $(LIBS)
@@ -1044,6 +1054,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test-pggray.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test-png.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test-points.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test-qtext-extent.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test-qtext.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test-rectangle.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test-render.Po@am__quote@ # am--include-marker
@@ -1439,6 +1450,13 @@ test-mirrored-window.log: test-mirrored-window$(EXEEXT)
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
 	"$$tst" $(AM_TESTS_FD_REDIRECT)
+test-qtext-extent.log: test-qtext-extent$(EXEEXT)
+	@p='test-qtext-extent$(EXEEXT)'; \
+	b='test-qtext-extent'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
 test-xw-render-shm.log: test-xw-render-shm$(EXEEXT)
 	@p='test-xw-render-shm$(EXEEXT)'; \
 	b='test-xw-render-shm'; \
@@ -1572,6 +1590,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/test-pggray.Po
 	-rm -f ./$(DEPDIR)/test-png.Po
 	-rm -f ./$(DEPDIR)/test-points.Po
+	-rm -f ./$(DEPDIR)/test-qtext-extent.Po
 	-rm -f ./$(DEPDIR)/test-qtext.Po
 	-rm -f ./$(DEPDIR)/test-rectangle.Po
 	-rm -f ./$(DEPDIR)/test-render.Po
@@ -1659,6 +1678,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/test-pggray.Po
 	-rm -f ./$(DEPDIR)/test-png.Po
 	-rm -f ./$(DEPDIR)/test-points.Po
+	-rm -f ./$(DEPDIR)/test-qtext-extent.Po
 	-rm -f ./$(DEPDIR)/test-qtext.Po
 	-rm -f ./$(DEPDIR)/test-rectangle.Po
 	-rm -f ./$(DEPDIR)/test-render.Po

@@ -34,6 +34,7 @@
  * Text: giza_qtext
  *
  * Synopsis: Returns the co-ordinates of a box bounding the given string if printed by giza_ptext.
+ * The box includes any part of the text that extends below the baseline.
  *
  * Input:
  *  -x     :- The x-coord of the text in world-coords
@@ -47,11 +48,25 @@
 void
 giza_qtext (double x, double y, double angle, double just, const char *text, double xbox[4], double ybox[4])
 {
+  double xstart, ystart;
+
   if (!_giza_check_device_ready ("giza_qtext"))
     {
       return;
     }
 
+  _giza_text_box (x, y, angle, just, text, xbox, ybox, &xstart, &ystart);
+}
+
+/**
+ * Computes the bounding box of a string, and the world coords of the point
+ * on the baseline at which drawing should start. The start point is not a
+ * corner of the box if any of the text extends below the baseline.
+ */
+void
+_giza_text_box (double x, double y, double angle, double just, const char *text,
+                double xbox[4], double ybox[4], double *xstart, double *ystart)
+{
   /* save the character height (can be changed during superscript/subscripting) */
   double ch;
   giza_get_character_height (&ch);
@@ -74,28 +89,38 @@ giza_qtext (double x, double y, double angle, double just, const char *text, dou
   /*cairo_matrix_rotate (&mat, theta); */
   /*cairo_set_font_matrix (Dev[id].context, &mat); */
 
-  double width = 0., height = 0.;
+  double width, height, depth;
   _giza_set_trans (GIZA_TRANS_IDEN);
   cairo_move_to (Dev[id].context, 0., 0.);
-  _giza_parse_string (text, &width, &height, _giza_action_get_size);
+  _giza_measure_text (text, &width, &height, &depth);
 
   double cosangle = cos(angle * GIZA_DEG_TO_RAD);
   double sinangle = sin(angle * GIZA_DEG_TO_RAD);
-  xbox[0] = x - width * just * cosangle;
-  xbox[3] = x + width * (1 - just) * cosangle;
-  xbox[1] = xbox[0] - height * sinangle;
-  xbox[2] = xbox[3] - height * sinangle;
 
-  ybox[0] = y + width * just * sinangle;
-  ybox[3] = y - width * (1 - just) * sinangle;
-  ybox[1] = ybox[0] - height * cosangle;
-  ybox[2] = ybox[3] - height * cosangle;
+  /* start and end of the baseline */
+  double xend, yend;
+  *xstart = x - width * just * cosangle;
+  *ystart = y + width * just * sinangle;
+  xend = x + width * (1 - just) * cosangle;
+  yend = y - width * (1 - just) * sinangle;
+
+  /* lower corners are below the baseline by depth, upper ones above by height */
+  xbox[0] = *xstart + depth * sinangle;
+  xbox[1] = *xstart - height * sinangle;
+  xbox[2] = xend - height * sinangle;
+  xbox[3] = xend + depth * sinangle;
+
+  ybox[0] = *ystart + depth * cosangle;
+  ybox[1] = *ystart - height * cosangle;
+  ybox[2] = yend - height * cosangle;
+  ybox[3] = yend + depth * cosangle;
 
   _giza_set_trans (GIZA_TRANS_WORLD);
   cairo_device_to_user (Dev[id].context, &xbox[0], &ybox[0]);
   cairo_device_to_user (Dev[id].context, &xbox[1], &ybox[1]);
   cairo_device_to_user (Dev[id].context, &xbox[2], &ybox[2]);
   cairo_device_to_user (Dev[id].context, &xbox[3], &ybox[3]);
+  cairo_device_to_user (Dev[id].context, xstart, ystart);
 
   cairo_restore (Dev[id].context);
 
@@ -171,7 +196,8 @@ giza_qtextlen (int units, const char *text, double *xlen, double *ylen)
 
   _giza_set_trans (GIZA_TRANS_IDEN);
   cairo_move_to (Dev[id].context, 0., 0.);
-  _giza_parse_string (text, xlen, ylen, _giza_action_get_size);
+  double depth;
+  _giza_measure_text (text, xlen, ylen, &depth);
 
   /* got text length in device units: convert as necessary
      to desired units */

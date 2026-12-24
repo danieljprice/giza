@@ -485,6 +485,10 @@ _giza_check_cairo_text_status (const char *routine, const char *text)
                  text, cairo_status_to_string (status));
 }
 
+/* Furthest extent of the text below the baseline (device units, >= 0),
+   accumulated by _giza_action_get_size and returned by _giza_measure_text */
+static double _giza_text_depth = 0.;
+
 void _giza_action_get_size (const char *text, double *width, double *height)
 {
   char fallback_buffer[256];
@@ -500,18 +504,47 @@ void _giza_action_get_size (const char *text, double *width, double *height)
                                                 sizeof fallback_buffer);
 
   {
-    double newHeight, dummy;
+    double newHeight, newDepth, dummy;
     cairo_get_current_point (Dev[id].context, &dummy, &newHeight);
     cairo_text_extents_t extents;
     cairo_text_extents (Dev[id].context, text_to_measure, &extents);
     _giza_check_cairo_text_status ("giza_text_extents", text_to_measure);
 
-    dummy = newHeight;
+    /* y increases downwards, so this is the distance below the baseline */
+    newDepth = newHeight + extents.y_bearing + extents.height;
+    if (newDepth > _giza_text_depth)
+      _giza_text_depth = newDepth;
+
     *width += extents.x_advance;
     newHeight = -newHeight - extents.y_bearing;
     if (newHeight > *height)
       *height = newHeight;
   }
+}
+
+/**
+ * Measures a string as if drawn horizontally, in device units.
+ *
+ * Returns the advance width, and the largest extents above (height) and
+ * below (depth) the baseline. Both are zero or positive.
+ *
+ * Must be in GIZA_TRANS_IDEN with the current point at the origin.
+ */
+void
+_giza_measure_text (const char *text, double *width, double *height, double *depth)
+{
+  /* fontAngle is left over from the last string drawn. Super- and subscript
+     shifts depend on it, so measure with it set to zero. */
+  double oldAngle = Dev[id].fontAngle;
+  Dev[id].fontAngle = 0.;
+
+  *width  = 0.;
+  *height = 0.;
+  _giza_text_depth = 0.;
+  _giza_parse_string (text, width, height, _giza_action_get_size);
+  *depth = _giza_text_depth;
+
+  Dev[id].fontAngle = oldAngle;
 }
 
 void _giza_action_print (const char *text, double *width, double *height)
