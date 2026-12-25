@@ -37,6 +37,9 @@ void _giza_set_default_font (void);
 void _giza_scale_character_size (double scalefac);
 
 void _giza_action_get_size (const char *text, double *width, double *height);
+void _giza_measure_text (const char *text, double *width, double *height, double *depth);
+void _giza_text_box (double x, double y, double angle, double just, const char *text,
+                     double xbox[4], double ybox[4], double *xstart, double *ystart);
 void _giza_action_print (const char *text, double *width, double *height);
 
 void _giza_start_super (void);

@@ -843,13 +843,23 @@ end subroutine PGLDEV
 !------------------------------------------------------------------------
 subroutine PGLEN (UNITS, STRING, XL, YL)
  use gizapgplot, only:units_giza
- use giza,       only:giza_qtextlen
+ use giza,       only:giza_qtextlen,giza_get_viewport,giza_units_normalized
  implicit none
  real,          intent(out) :: XL, YL
  integer,       intent(in) :: UNITS
  character*(*), intent(in) :: STRING
+ real :: X1, X2, Y1, Y2
 
- call giza_qtextlen(units_giza(UNITS),trim(STRING),XL,YL)
+ ! trailing blanks are included in the length, unlike in PGPTXT and PGQTXT
+ if (UNITS == 5) then
+    ! fraction of the viewport size, which has no equivalent in giza
+    call giza_get_viewport(giza_units_normalized,X1,X2,Y1,Y2)
+    call giza_qtextlen(giza_units_normalized,STRING,XL,YL)
+    XL = XL/(X2 - X1)
+    YL = YL/(Y2 - Y1)
+ else
+    call giza_qtextlen(units_giza(UNITS),STRING,XL,YL)
+ endif
 
 end subroutine PGLEN
 

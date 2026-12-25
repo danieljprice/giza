@@ -67,8 +67,8 @@ giza_ptext (double x, double y, double angle, double just, const char *text)
   /* change x and y to device coords */
   /*cairo_user_to_device (Dev[id].context, &x, &y); */
 
-  double xbox[4], ybox[4];
-  giza_qtext (x, y, angle, just, text, xbox, ybox);
+  double xbox[4], ybox[4], xstart, ystart;
+  _giza_text_box (x, y, angle, just, text, xbox, ybox, &xstart, &ystart);
 
   /* Draw the bounding box */
   if (Dev[id].text_background >= 0)
@@ -85,7 +85,7 @@ giza_ptext (double x, double y, double angle, double just, const char *text)
 
   /* change the current trans to world coords */
   _giza_set_trans (GIZA_TRANS_WORLD);
-  cairo_move_to (Dev[id].context, xbox[0], ybox[0]);
+  cairo_move_to (Dev[id].context, xstart, ystart);
 
   /* Set the rotation matrix */
   double theta = -angle * GIZA_DEG_TO_RAD;
@@ -95,7 +95,9 @@ giza_ptext (double x, double y, double angle, double just, const char *text)
   cairo_matrix_rotate (&mat, theta);
   cairo_set_font_matrix (Dev[id].context, &mat);
 
-  _giza_parse_string (text, xbox, ybox, _giza_action_print);
+  /* negative sizes mean that the text is to be drawn, not measured */
+  double draw_width = -1., draw_height = -1.;
+  _giza_parse_string (text, &draw_width, &draw_height, _giza_action_print);
 
   cairo_restore (Dev[id].context);
 

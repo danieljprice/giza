@@ -24,6 +24,9 @@ jobs:
       uses: fortran-lang/setup-fortran@v1
       with:
         compiler: gcc
+        # use a version that Ubuntu packages, so that it is installed in /usr/bin:
+        # "sudo make install" relinks the libraries and does not search Homebrew
+        version: 15
     - name: Install dependencies (Ubuntu)
       if: matrix.os == 'ubuntu-latest'
       run: |
